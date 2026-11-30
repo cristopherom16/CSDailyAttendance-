@@ -53,7 +53,7 @@
             --grid-line-color: #001f3f; /* Grid lines turn to Dark Blue */
         }
 
-        * { box-sizing: border-box; }
+- { box-sizing: border-box; }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -724,6 +724,71 @@
         .modal-btn-confirm { background-color: var(--amber-color); color: #000000; }
         .modal-btn-cancel { background-color: #6c757d; color: #ffffff; }
         .modal-btn:hover { opacity: 0.9; }
+
+        /* Excel Export Modal Styles */
+        .excel-modal-card {
+            max-width: 480px;
+            text-align: left;
+        }
+
+        .excel-form-group {
+            margin-bottom: 15px;
+        }
+
+        .excel-form-group label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--amber-color);
+            font-size: 0.92rem;
+        }
+
+        .excel-date-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .excel-date-col {
+            flex: 1;
+        }
+
+        .excel-date-col input[type="date"] {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .excel-country-box {
+            border: 1px solid var(--amber-color);
+            background-color: var(--input-bg);
+            border-radius: 8px;
+            padding: 10px 12px;
+            max-height: 210px;
+            overflow-y: auto;
+        }
+
+        .excel-country-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--input-text);
+        }
+
+        .excel-country-item input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--excel-color);
+            cursor: pointer;
+        }
+
+        .excel-country-divider {
+            border-top: 1px solid var(--border-color);
+            margin: 6px 0;
+            opacity: 0.5;
+        }
     </style>
 </head>
 <body>
@@ -760,7 +825,7 @@
                 </div>
 
                 <button class="btn btn-save" onclick="saveData()">💾 SAVE THE DAY</button>
-                <button class="btn btn-excel" onclick="exportToExcel()">📊 Download Excel</button>
+                <button class="btn btn-excel" onclick="openExcelExportModal()">📊 Download Excel</button>
                 <button class="btn btn-teams" onclick="showTeamsView()">📋 See Teams %</button>
                 <button class="btn btn-stats" onclick="showStatsView()">📈 Statistics of the Month</button>
             </div>
@@ -999,6 +1064,64 @@
         <div class="modal-buttons">
             <button class="modal-btn modal-btn-cancel" onclick="closeAuthModal(false)">Cancel</button>
             <button class="modal-btn modal-btn-confirm" onclick="closeAuthModal(true)">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- EXCEL EXPORT MODAL -->
+<div id="excelExportModal" class="modal-overlay">
+    <div class="modal-card excel-modal-card">
+        <h3 class="modal-title" style="text-align: center;"><i class="fa-solid fa-file-excel"></i> Export Attendance to Excel</h3>
+
+        <div class="excel-date-row excel-form-group">
+            <div class="excel-date-col">
+                <label for="excelStartDate">Date From:</label>
+                <input type="date" id="excelStartDate">
+            </div>
+            <div class="excel-date-col">
+                <label for="excelEndDate">Date To:</label>
+                <input type="date" id="excelEndDate">
+            </div>
+        </div>
+
+        <div class="excel-form-group">
+            <label>Select Country / Countries:</label>
+            <div class="excel-country-box">
+                <label class="excel-country-item" style="font-weight: 800; color: var(--amber-color);">
+                    <input type="checkbox" id="excelCountryAll" onchange="toggleAllExcelCountries(this)">
+                    <span>All Countries</span>
+                </label>
+                <div class="excel-country-divider"></div>
+                <label class="excel-country-item">
+                    <input type="checkbox" class="excel-country-cb" value="Colombia" onchange="syncAllExcelCountriesCheckbox()">
+                    <span>Colombia</span>
+                </label>
+                <label class="excel-country-item">
+                    <input type="checkbox" class="excel-country-cb" value="Guatemala" onchange="syncAllExcelCountriesCheckbox()">
+                    <span>Guatemala</span>
+                </label>
+                <label class="excel-country-item">
+                    <input type="checkbox" class="excel-country-cb" value="Jamaica" onchange="syncAllExcelCountriesCheckbox()">
+                    <span>Jamaica</span>
+                </label>
+                <label class="excel-country-item">
+                    <input type="checkbox" class="excel-country-cb" value="Mexico" onchange="syncAllExcelCountriesCheckbox()">
+                    <span>Mexico</span>
+                </label>
+                <label class="excel-country-item">
+                    <input type="checkbox" class="excel-country-cb" value="Panama" onchange="syncAllExcelCountriesCheckbox()">
+                    <span>Panama</span>
+                </label>
+                <label class="excel-country-item">
+                    <input type="checkbox" class="excel-country-cb" value="Philippines" onchange="syncAllExcelCountriesCheckbox()">
+                    <span>Philippines</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="modal-buttons">
+            <button class="modal-btn modal-btn-cancel" onclick="closeExcelExportModal()">Cancel</button>
+            <button class="modal-btn modal-btn-confirm" style="background-color: var(--excel-color); color: #ffffff;" onclick="confirmExportToExcel()"><i class="fa-solid fa-download"></i> Download Excel</button>
         </div>
     </div>
 </div>
@@ -2312,105 +2435,206 @@
         }
     }
 
-    async function exportToExcel() {
-        const country = countrySelect.value;
-        const selectedDate = dateInput.value;
+    /* --- EXCEL EXPORT MODAL & MULTI-COUNTRY / DATE-RANGE EXPORT --- */
+    function openExcelExportModal() {
+        const currentDate = (dateInput && dateInput.value) ? dateInput.value : today;
+        const activeCountry = countrySelect ? countrySelect.value : '';
 
-        if (!country) {
-            alert("Please select a country first.");
+        document.getElementById('excelStartDate').value = currentDate;
+        document.getElementById('excelEndDate').value = currentDate;
+
+        const countryCheckboxes = document.querySelectorAll('.excel-country-cb');
+        const allCheckbox = document.getElementById('excelCountryAll');
+
+        if (activeCountry) {
+            allCheckbox.checked = false;
+            countryCheckboxes.forEach(cb => {
+                cb.checked = (cb.value === activeCountry);
+            });
+        } else {
+            allCheckbox.checked = true;
+            countryCheckboxes.forEach(cb => {
+                cb.checked = true;
+            });
+        }
+
+        document.getElementById('excelExportModal').style.display = 'flex';
+    }
+
+    function closeExcelExportModal() {
+        document.getElementById('excelExportModal').style.display = 'none';
+    }
+
+    function toggleAllExcelCountries(masterCb) {
+        const countryCheckboxes = document.querySelectorAll('.excel-country-cb');
+        countryCheckboxes.forEach(cb => {
+            cb.checked = masterCb.checked;
+        });
+    }
+
+    function syncAllExcelCountriesCheckbox() {
+        const countryCheckboxes = Array.from(document.querySelectorAll('.excel-country-cb'));
+        const allChecked = countryCheckboxes.every(cb => cb.checked);
+        document.getElementById('excelCountryAll').checked = allChecked;
+    }
+
+    function getDateRangeArray(startStr, endStr) {
+        const dates = [];
+        const [sy, sm, sd] = startStr.split('-').map(Number);
+        const [ey, em, ed] = endStr.split('-').map(Number);
+        const current = new Date(sy, sm - 1, sd);
+        const end = new Date(ey, em - 1, ed);
+
+        while (current <= end) {
+            const y = current.getFullYear();
+            const m = String(current.getMonth() + 1).padStart(2, '0');
+            const d = String(current.getDate()).padStart(2, '0');
+            dates.push(`${y}-${m}-${d}`);
+            current.setDate(current.getDate() + 1);
+        }
+        return dates;
+    }
+
+    async function confirmExportToExcel() {
+        const startDate = document.getElementById('excelStartDate').value;
+        const endDate = document.getElementById('excelEndDate').value;
+
+        if (!startDate || !endDate) {
+            alert("Please select both a start date and an end date.");
             return;
         }
 
-        if (!selectedDate) {
-            alert("Please select a date.");
+        if (startDate > endDate) {
+            alert("'Date From' cannot be later than 'Date To'.");
             return;
         }
 
-        const employees = await getCountryEmployees(country);
+        const selectedCountries = Array.from(document.querySelectorAll('.excel-country-cb:checked')).map(cb => cb.value);
 
-        const headers = ["COUNTRY", "NAME", "TEAM", "SUPERVISOR", "CHECK IN (US TIME)", "CHECK OUT (US TIME)", "STATUS FOR THE DAY", "COMMENTS", "DATE"];
-        const rows = [headers];
+        if (selectedCountries.length === 0) {
+            alert("Please select at least one country.");
+            return;
+        }
 
-        employees.forEach((emp, index) => {
-            const statusVal = document.getElementById(`status_${index}`) ? document.getElementById(`status_${index}`).value : 'N/A';
-            const commentsVal = document.getElementById(`comments_${index}`) ? document.getElementById(`comments_${index}`).value : '';
+        const dateRange = getDateRangeArray(startDate, endDate);
+        if (dateRange.length > 366) {
+            alert("Please select a date range of 1 year (366 days) or less.");
+            return;
+        }
 
-            rows.push([
-                country,
-                emp.name,
-                emp.team,
-                emp.supervisor,
-                emp.checkIn,
-                emp.checkOut,
-                statusVal,
-                commentsVal,
-                selectedDate
-            ]);
-        });
-
-        const worksheet = XLSX.utils.aoa_to_sheet(rows);
-
-        const headerStyle = getHeaderExcelStyle(country);
-        headers.forEach((_, colIndex) => {
-            const cellAddress = XLSX.utils.encode_cell({ r: 0, c: colIndex });
-            if (worksheet[cellAddress]) {
-                worksheet[cellAddress].s = {
-                    fill: { fgColor: { rgb: headerStyle.fill } },
-                    font: { bold: true, color: { rgb: headerStyle.color } },
-                    alignment: { horizontal: "center", vertical: "center" }
-                };
-            }
-        });
-
-        const countryNameStyle = getCountryNameExcelStyle(country);
-
-        employees.forEach((emp, rowIndex) => {
-            const excelRow = rowIndex + 1;
-
-            const teamStyle = getTeamExcelStyle(emp.team);
-            if (teamStyle) {
-                const teamCellAddr = XLSX.utils.encode_cell({ r: excelRow, c: 2 });
-                if (worksheet[teamCellAddr]) {
-                    worksheet[teamCellAddr].s = {
-                        fill: { fgColor: { rgb: teamStyle.fill } },
-                        font: { bold: true, color: { rgb: teamStyle.color } }
-                    };
-                }
-            }
-
-            const supStyle = getSupervisorExcelStyle(emp.supervisor);
-            if (supStyle) {
-                const supCellAddr = XLSX.utils.encode_cell({ r: excelRow, c: 3 });
-                if (worksheet[supCellAddr]) {
-                    worksheet[supCellAddr].s = {
-                        fill: { fgColor: { rgb: supStyle.fill } },
-                        font: { bold: true, color: { rgb: supStyle.color } }
-                    };
-                }
-            }
-
-            const checkInAddr = XLSX.utils.encode_cell({ r: excelRow, c: 4 });
-            const checkOutAddr = XLSX.utils.encode_cell({ r: excelRow, c: 5 });
-            const timeExcelStyle = {
-                fill: { fgColor: { rgb: countryNameStyle.fill } },
-                font: { bold: true, color: { rgb: countryNameStyle.color } },
-                alignment: { horizontal: "center", vertical: "center" }
-            };
-
-            if (worksheet[checkInAddr]) worksheet[checkInAddr].s = timeExcelStyle;
-            if (worksheet[checkOutAddr]) worksheet[checkOutAddr].s = timeExcelStyle;
-        });
-
-        worksheet['!cols'] = [
-            { wch: 12 }, { wch: 30 }, { wch: 18 }, { wch: 20 },
-            { wch: 20 }, { wch: 20 }, { wch: 30 }, { wch: 35 }, { wch: 15 }
-        ];
+        closeExcelExportModal();
+        showToast("Generating Excel file...");
 
         const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, country);
+        const headers = ["COUNTRY", "NAME", "TEAM", "SUPERVISOR", "CHECK IN (US TIME)", "CHECK OUT (US TIME)", "STATUS FOR THE DAY", "COMMENTS", "DATE"];
+        const activeCountry = countrySelect ? countrySelect.value : '';
+        const activeDate = dateInput ? dateInput.value : '';
 
-        const fileName = `Daily_Attendance_${country}_${selectedDate}.xlsx`;
+        for (const country of selectedCountries) {
+            const employees = await getCountryEmployees(country);
+            const rows = [headers];
+            const rowMeta = [];
+
+            for (const targetDate of dateRange) {
+                const storageKey = `attendance_${country}_${targetDate}`;
+                const savedData = await dbGet(STORE_ATTENDANCE, storageKey) || {};
+
+                employees.forEach((emp, index) => {
+                    let statusVal = 'N/A';
+                    let commentsVal = '';
+
+                    if (country === activeCountry && targetDate === activeDate) {
+                        const sel = document.getElementById(`status_${index}`);
+                        const com = document.getElementById(`comments_${index}`);
+                        statusVal = sel ? sel.value : ((savedData[index] && savedData[index].status) ? savedData[index].status : 'N/A');
+                        commentsVal = com ? com.value : ((savedData[index] && savedData[index].comments) ? savedData[index].comments : '');
+                    } else {
+                        statusVal = (savedData[index] && savedData[index].status && savedData[index].status.trim() !== '') ? savedData[index].status : 'N/A';
+                        commentsVal = (savedData[index] && savedData[index].comments) ? savedData[index].comments : '';
+                    }
+
+                    rows.push([
+                        country,
+                        emp.name,
+                        emp.team,
+                        emp.supervisor,
+                        emp.checkIn,
+                        emp.checkOut,
+                        statusVal,
+                        commentsVal,
+                        targetDate
+                    ]);
+                    rowMeta.push({ emp });
+                });
+            }
+
+            const worksheet = XLSX.utils.aoa_to_sheet(rows);
+
+            const headerStyle = getHeaderExcelStyle(country);
+            headers.forEach((_, colIndex) => {
+                const cellAddress = XLSX.utils.encode_cell({ r: 0, c: colIndex });
+                if (worksheet[cellAddress]) {
+                    worksheet[cellAddress].s = {
+                        fill: { fgColor: { rgb: headerStyle.fill } },
+                        font: { bold: true, color: { rgb: headerStyle.color } },
+                        alignment: { horizontal: "center", vertical: "center" }
+                    };
+                }
+            });
+
+            const countryNameStyle = getCountryNameExcelStyle(country);
+
+            rowMeta.forEach(({ emp }, idx) => {
+                const excelRow = idx + 1;
+
+                const teamStyle = getTeamExcelStyle(emp.team);
+                if (teamStyle) {
+                    const teamCellAddr = XLSX.utils.encode_cell({ r: excelRow, c: 2 });
+                    if (worksheet[teamCellAddr]) {
+                        worksheet[teamCellAddr].s = {
+                            fill: { fgColor: { rgb: teamStyle.fill } },
+                            font: { bold: true, color: { rgb: teamStyle.color } }
+                        };
+                    }
+                }
+
+                const supStyle = getSupervisorExcelStyle(emp.supervisor);
+                if (supStyle) {
+                    const supCellAddr = XLSX.utils.encode_cell({ r: excelRow, c: 3 });
+                    if (worksheet[supCellAddr]) {
+                        worksheet[supCellAddr].s = {
+                            fill: { fgColor: { rgb: supStyle.fill } },
+                            font: { bold: true, color: { rgb: supStyle.color } }
+                        };
+                    }
+                }
+
+                const checkInAddr = XLSX.utils.encode_cell({ r: excelRow, c: 4 });
+                const checkOutAddr = XLSX.utils.encode_cell({ r: excelRow, c: 5 });
+                const timeExcelStyle = {
+                    fill: { fgColor: { rgb: countryNameStyle.fill } },
+                    font: { bold: true, color: { rgb: countryNameStyle.color } },
+                    alignment: { horizontal: "center", vertical: "center" }
+                };
+
+                if (worksheet[checkInAddr]) worksheet[checkInAddr].s = timeExcelStyle;
+                if (worksheet[checkOutAddr]) worksheet[checkOutAddr].s = timeExcelStyle;
+            });
+
+            worksheet['!cols'] = [
+                { wch: 12 }, { wch: 30 }, { wch: 18 }, { wch: 20 },
+                { wch: 20 }, { wch: 20 }, { wch: 30 }, { wch: 35 }, { wch: 15 }
+            ];
+
+            XLSX.utils.book_append_sheet(workbook, worksheet, country);
+        }
+
+        const countryLabel = selectedCountries.length === branches.length ? "All_Countries" : selectedCountries.join("_");
+        const dateLabel = startDate === endDate ? startDate : `${startDate}_to_${endDate}`;
+        const fileName = `Daily_Attendance_${countryLabel}_${dateLabel}.xlsx`;
+
         XLSX.writeFile(workbook, fileName);
+        showToast("Excel downloaded successfully!");
     }
 
     function showToast(message) {
