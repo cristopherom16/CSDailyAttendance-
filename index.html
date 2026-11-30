@@ -2437,28 +2437,32 @@
 
     /* --- EXCEL EXPORT MODAL & MULTI-COUNTRY / DATE-RANGE EXPORT --- */
     function openExcelExportModal() {
-        const currentDate = (dateInput && dateInput.value) ? dateInput.value : today;
-        const activeCountry = countrySelect ? countrySelect.value : '';
+        checkAdminPassword(function(isAuthorized) {
+            if (!isAuthorized) return;
 
-        document.getElementById('excelStartDate').value = currentDate;
-        document.getElementById('excelEndDate').value = currentDate;
+            const currentDate = (dateInput && dateInput.value) ? dateInput.value : today;
+            const activeCountry = countrySelect ? countrySelect.value : '';
 
-        const countryCheckboxes = document.querySelectorAll('.excel-country-cb');
-        const allCheckbox = document.getElementById('excelCountryAll');
+            document.getElementById('excelStartDate').value = currentDate;
+            document.getElementById('excelEndDate').value = currentDate;
 
-        if (activeCountry) {
-            allCheckbox.checked = false;
-            countryCheckboxes.forEach(cb => {
-                cb.checked = (cb.value === activeCountry);
-            });
-        } else {
-            allCheckbox.checked = true;
-            countryCheckboxes.forEach(cb => {
-                cb.checked = true;
-            });
-        }
+            const countryCheckboxes = document.querySelectorAll('.excel-country-cb');
+            const allCheckbox = document.getElementById('excelCountryAll');
 
-        document.getElementById('excelExportModal').style.display = 'flex';
+            if (activeCountry) {
+                allCheckbox.checked = false;
+                countryCheckboxes.forEach(cb => {
+                    cb.checked = (cb.value === activeCountry);
+                });
+            } else {
+                allCheckbox.checked = true;
+                countryCheckboxes.forEach(cb => {
+                    cb.checked = true;
+                });
+            }
+
+            document.getElementById('excelExportModal').style.display = 'flex';
+        });
     }
 
     function closeExcelExportModal() {
