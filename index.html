@@ -53,7 +53,7 @@
             --grid-line-color: #001f3f; /* Grid lines turn to Dark Blue */
         }
 
-- { box-sizing: border-box; }
+        * { box-sizing: border-box; }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -511,7 +511,8 @@
         td.sup-sebastian-chavez    { background-color: #2e7d32 !important; color: #ffffff !important; font-weight: bold; }
         td.sup-sabdy-alvarez       { background-color: #2e7d32 !important; color: #ffffff !important; font-weight: bold; }
         td.sup-carlos-rios         { background-color: #2e7d32 !important; color: #ffffff !important; font-weight: bold; }
-        td.sup-eduardo-bellamy     { background-color: #d32f2f !important; color: #ffffff !important; font-weight: bold; }
+        td.sup-eduardo-bellamy,
+        td.sup-daniela-cerezo      { background-color: #d32f2f !important; color: #ffffff !important; font-weight: bold; }
         td.sup-jenny-jakosalem     { background-color: #8e24aa !important; color: #ffffff !important; font-weight: bold; }
 
         .country-guatemala   { background-color: #bbdefb !important; color: #000000 !important; }
@@ -1649,7 +1650,7 @@
             {"name": "Marcos Anibal Botello Espinosa", "team": "ELD - phones", "supervisor": "Eduardo Bellamy", "checkIn": "08:30:00", "checkOut": "18:00:00"},
             {"name": "Kevin Williams", "team": "ELD - phones", "supervisor": "Eduardo Bellamy", "checkIn": "09:30:00", "checkOut": "19:00:00"},
             {"name": "Jose Del Carmen Rodriguez Rosas", "team": "ELD - cases", "supervisor": "Eduardo Bellamy", "checkIn": "09:30:00", "checkOut": "19:00:00"},
-            {"name": "Daniela Cerezo", "team": "Management", "supervisor": "Eduardo Bellamy", "checkIn": "08:00:00", "checkOut": "18:00:00"},
+            {"name": "Daniela Cerezo", "team": "Management", "supervisor": "Daniela Cerezo", "checkIn": "08:00:00", "checkOut": "18:00:00"},
             {"name": "Eduardo Bellamy", "team": "Management", "supervisor": "Eduardo Bellamy", "checkIn": "09:00:00", "checkOut": "19:00:00"},
             {"name": "Osvaldo Flores", "team": "Management", "supervisor": "Eduardo Bellamy", "checkIn": "06:30:00", "checkOut": "16:30:00"}
         ],
@@ -1806,6 +1807,7 @@
         if (clean === 'SABDYALVAREZ') return 'sup-sabdy-alvarez';
         if (clean === 'CARLOSRIOS') return 'sup-carlos-rios';
         if (clean === 'EDUARDOBELLAMY') return 'sup-eduardo-bellamy';
+        if (clean === 'DANIELACEREZO') return 'sup-daniela-cerezo';
         if (clean === 'JENNYJAKOSALEM') return 'sup-jenny-jakosalem';
         return '';
     }
@@ -1876,7 +1878,7 @@
         if (clean === 'SEBASTIANCHAVEZ') return { fill: "2E7D32", color: "FFFFFF" };
         if (clean === 'SABDYALVAREZ') return { fill: "2E7D32", color: "FFFFFF" };
         if (clean === 'CARLOSRIOS') return { fill: "2E7D32", color: "FFFFFF" };
-        if (clean === 'EDUARDOBELLAMY') return { fill: "D32F2F", color: "FFFFFF" };
+        if (clean === 'EDUARDOBELLAMY' || clean === 'DANIELACEREZO') return { fill: "D32F2F", color: "FFFFFF" };
         if (clean === 'JENNYJAKOSALEM') return { fill: "8E24AA", color: "FFFFFF" };
         return null;
     }
